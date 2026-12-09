@@ -216,7 +216,7 @@ namespace DTXMania
                 }
                 else if (this.txComment != null)
                 {
-                    Rectangle rectangle = new Rectangle(this.ctComment.nCurrentValue, 0, 750, (int)this.ft描画用フォント.Size);
+                    Rectangle rectangle = new Rectangle(this.ctComment.nCurrentValue, 0, 750, this.tLineHeightPx());
                     if (rectangle.X < 0)
                     {
                         num3 += -rectangle.X;
@@ -228,7 +228,7 @@ namespace DTXMania
                     while (rectangle.Width > 0)
                     {
                         rectangle2.X = ((int)(((float)rectangle.X) / this.txComment.vcScaleRatio.X)) % this.nテクスチャの最大幅;
-                        rectangle2.Y = num5 * ((int)this.ft描画用フォント.Size);
+                        rectangle2.Y = num5 * this.tLineHeightPx();
                         int num6 = ((num5 + 1) == this.nComment行数) ? this.nComment最終行の幅 : this.nテクスチャの最大幅;
                         int num7 = num6 - rectangle2.X;
                         rectangle2.Width = num7;
