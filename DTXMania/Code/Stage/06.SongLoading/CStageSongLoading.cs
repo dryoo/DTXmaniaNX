@@ -450,7 +450,12 @@ namespace DTXMania
                     }
                     else
                     {
-                        this.txJacket = CDTXMania.tGenerateTexture( path );
+                        // 正方形でないジャケットも縦横比を保ったままフレームを埋める(中央クリップ)
+                        this.txJacket = CDTXMania.tGenerateSquareTexture( path, 384 );
+                        if( this.txJacket == null )
+                        {
+                            this.txJacket = CDTXMania.tGenerateTexture( CSkin.Path( @"Graphics\5_preimage default.png" ) );
+                        }
                     }
                 }
             }

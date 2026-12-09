@@ -90,7 +90,12 @@ namespace DTXMania
                 }
                 else
                 {
-                    this.txジャケット画像 = CDTXMania.tGenerateTexture(path);
+                    // 正方形でないジャケットも縦横比を保ったままフレームを埋める(中央クリップ)
+                    this.txジャケット画像 = CDTXMania.tGenerateSquareTexture(path, 245);
+                    if (this.txジャケット画像 == null)
+                    {
+                        this.txジャケット画像 = CDTXMania.tGenerateTexture(CSkin.Path(@"Graphics\5_preimage default.png"));
+                    }
                 }
 
 //              this.SetPanelString(this.strパネル文字列);

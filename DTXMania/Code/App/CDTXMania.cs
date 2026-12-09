@@ -1764,6 +1764,48 @@ for (int i = 0; i < 3; i++) {
 
 		#region [ 汎用ヘルパー ]
 		//-----------------
+		/// <summary>
+		/// 画像を中央で正方形にクリップしてから、指定サイズのテクスチャを作る。
+		/// ジャケット画像が正方形でない場合でも、縦横比を崩さずフレームを埋められる。
+		/// </summary>
+		public static CTexture tGenerateSquareTexture( string fileName, int nSize )
+		{
+			if ( app == null || string.IsNullOrEmpty( fileName ) || !File.Exists( fileName ) )
+			{
+				return null;
+			}
+			Bitmap bmp = null;
+			try
+			{
+				using ( Bitmap src = new Bitmap( fileName ) )
+				{
+					int nSide = Math.Min( src.Width, src.Height );
+					int nSrcX = ( src.Width - nSide ) / 2;
+					int nSrcY = ( src.Height - nSide ) / 2;
+					bmp = new Bitmap( nSize, nSize );
+					using ( Graphics g = Graphics.FromImage( bmp ) )
+					{
+						g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+						g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+						g.DrawImage( src, new System.Drawing.Rectangle( 0, 0, nSize, nSize ), new System.Drawing.Rectangle( nSrcX, nSrcY, nSide, nSide ), GraphicsUnit.Pixel );
+					}
+				}
+				return tGenerateTexture( bmp );
+			}
+			catch ( Exception e )
+			{
+				Trace.TraceError( "正方形テクスチャの生成に失敗しました。({0}): {1}", fileName, e.Message );
+				return null;
+			}
+			finally
+			{
+				if ( bmp != null )
+				{
+					bmp.Dispose();
+				}
+			}
+		}
+
 		public static CTexture tGenerateTexture( string fileName )
 		{
 			return tGenerateTexture( fileName, false );
