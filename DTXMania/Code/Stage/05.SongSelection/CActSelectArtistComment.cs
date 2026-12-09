@@ -139,14 +139,33 @@ namespace DTXMania
 				return 40;
 			}
 			// em 1.2x + margin
-			return (int) Math.Ceiling( this.ft描画用フォント.Size * 1.2 ) + 2;
+			return (int) Math.Ceiling( this.ft描画用フォント.Size * 1.3 ) + 2;
 		}
 
 		// CActivity 実装
 
 		public override void OnActivate()
 		{
-			this.ft描画用フォント = new Font( "Yu Gothic", 40f, GraphicsUnit.Pixel );
+			// 設定(Config.ini の SelectListFontName)のフォントを使う。無い場合は Yu Gothic に戻す。
+			string strFontName = CDTXMania.ConfigIni.str選曲リストフォント;
+			if( string.IsNullOrEmpty( strFontName ) )
+			{
+				strFontName = "Yu Gothic";
+			}
+			else
+			{
+				try
+				{
+					using( FontFamily ff = new FontFamily( strFontName ) )
+					{
+					}
+				}
+				catch
+				{
+					strFontName = "Yu Gothic";
+				}
+			}
+			this.ft描画用フォント = new Font( strFontName, 40f, GraphicsUnit.Pixel );
 			this.txArtist = null;
 			this.txComment = null;
 			this.strArtist = "";
