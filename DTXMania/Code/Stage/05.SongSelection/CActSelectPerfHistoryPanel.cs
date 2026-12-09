@@ -24,14 +24,15 @@ namespace DTXMania
 			{
 				try
 				{
-					Bitmap image = new Bitmap( 800, 0xc3 );
+					// パネルの内側(331x124)に収まるサイズ。等倍で描いて文字を鮮明にする
+					Bitmap image = new Bitmap( 318, 0x5d );
 					Graphics graphics = Graphics.FromImage( image );
 					graphics.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
 					for ( int i = 0; i < 5; i++ )
 					{
 						if( ( cスコア.SongInformation.PerformanceHistory[ i ] != null ) && ( cスコア.SongInformation.PerformanceHistory[ i ].Length > 0 ) )
 						{
-							graphics.DrawString( cスコア.SongInformation.PerformanceHistory[ i ], this.ft表示用フォント, Brushes.Yellow, (float) 0f, (float) ( i * 36f ) );
+							graphics.DrawString( cスコア.SongInformation.PerformanceHistory[ i ], this.ft表示用フォント, Brushes.Yellow, (float) 0f, (float) ( i * 18f ) );
 						}
 					}
 					graphics.Dispose();
@@ -40,7 +41,7 @@ namespace DTXMania
 						this.tx文字列パネル.Dispose();
 					}
 					this.tx文字列パネル = new CTexture( CDTXMania.app.Device, image, CDTXMania.TextureFormat );
-					this.tx文字列パネル.vcScaleRatio = new Vector3( 0.5f, 0.5f, 1f );
+					this.tx文字列パネル.vcScaleRatio = new Vector3( 1f, 1f, 1f );
 					image.Dispose();
 				}
 				catch( CTextureCreateFailedException )
@@ -56,7 +57,7 @@ namespace DTXMania
 
 		public override void OnActivate()
 		{
-			this.ft表示用フォント = new Font( "メイリオ", 26f, FontStyle.Bold, GraphicsUnit.Pixel );
+			this.ft表示用フォント = new Font( "メイリオ", 14f, FontStyle.Bold, GraphicsUnit.Pixel );
 			base.OnActivate();
 		}
 		public override void OnDeactivate()
