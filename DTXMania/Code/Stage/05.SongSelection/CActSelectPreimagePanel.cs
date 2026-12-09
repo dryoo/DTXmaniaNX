@@ -257,7 +257,12 @@ namespace DTXMania
 					Trace.TraceWarning( "ファイルが存在しません。({0})", new object[] { this.str現在のファイル名 } );
 					return false;
 				}
-				this.txプレビュー画像 = CDTXMania.tGenerateTexture( this.str現在のファイル名, false );
+				// 正方形でないジャケットも縦横比を保ったまま枠を埋める(中央クリップ)
+				this.txプレビュー画像 = CDTXMania.tGenerateSquareTexture( this.str現在のファイル名, 368 );
+				if( this.txプレビュー画像 == null )
+				{
+					this.txプレビュー画像 = CDTXMania.tGenerateTexture( this.str現在のファイル名, false );
+				}
 				if( this.txプレビュー画像 != null )
 				{
 					this.r表示するプレビュー画像 = this.txプレビュー画像;
