@@ -1346,6 +1346,8 @@ namespace DTXMania
 		// プロパティ
 
 		private int _nSongVolume = 100;		// 曲ごとのBGM音量(0-100%)
+		private CWAV r現在のBGMWav;			// 現在再生中のBGMのWAV (リアルタイム音量変更用)
+		private CSound r現在のBGMSound;		// 現在再生中のBGMのサウンド
 		public int nSongVolume
 		{
 			get { return this._nSongVolume; }
@@ -3324,6 +3326,11 @@ namespace DTXMania
 							nAppliedVol = (int) ( ( (double) ( nVol * this.nSongVolume ) ) / 100.0 );
 						}
 						sound.nVolume = (int) ( ( (double) ( nAppliedVol * wc.n音量 ) ) / 100.0 );
+						if( nLane == (int) ELane.BGM )
+						{
+							this.r現在のBGMWav = wc;
+							this.r現在のBGMSound = sound;
+						}
 						sound.nPosition = wc.n位置;
 						sound.tStartPlaying();
 					}
@@ -3385,24 +3392,15 @@ namespace DTXMania
 			int nBaseVol = this.nモニタを考慮した音量( EInstrumentPart.UNKNOWN );
 			int nAppliedVol = (int) ( ( (double) ( nBaseVol * this.nSongVolume ) ) / 100.0 );
 
-			for( int i = 0; i < this.listChip.Count; i++ )
+			// 再生中のBGMサウンドに即時反映する(再生時に覚えたサウンドを直接更新する)
+			if( ( this.r現在のBGMSound != null ) && ( this.r現在のBGMWav != null ) )
 			{
-				if( this.listChip[ i ].nChannelNumber != EChannel.BGM )
+				try
 				{
-					continue;
+					this.r現在のBGMSound.nVolume = (int) ( ( (double) ( nAppliedVol * this.r現在のBGMWav.n音量 ) ) / 100.0 );
 				}
-				int nWavNo = this.listChip[ i ].nIntegerValue_InternalNumber;
-				if( ( nWavNo < 0 ) || !this.listWAV.ContainsKey( nWavNo ) )
+				catch
 				{
-					continue;
-				}
-				CWAV cwav = this.listWAV[ nWavNo ];
-				for( int j = 0; j < this.nPolyphonicSounds; j++ )
-				{
-					if( ( cwav.rSound[ j ] != null ) && cwav.rSound[ j ].b再生中 )
-					{
-						cwav.rSound[ j ].nVolume = (int) ( ( (double) ( nAppliedVol * cwav.n音量 ) ) / 100.0 );
-					}
 				}
 			}
 		}
