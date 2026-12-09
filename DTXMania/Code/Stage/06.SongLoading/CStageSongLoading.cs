@@ -582,6 +582,7 @@ namespace DTXMania
                             CDTXMania.DTX.OnDeactivate();
 
                         CDTXMania.DTX = new CDTX(str, false, ((double)CDTXMania.ConfigIni.nPlaySpeed) / 20.0, ini.stFile.BGMAdjust);
+                        CDTXMania.DTX.nSongVolume = (ini.stFile.SongVolume <= 0) ? 100 : ((ini.stFile.SongVolume > 100) ? 100 : ini.stFile.SongVolume);	// 曲ごとのBGM音量
                         Trace.TraceInformation("----曲情報-----------------");
                         Trace.TraceInformation("TITLE: {0}", CDTXMania.DTX.TITLE);
                         Trace.TraceInformation("FILE: {0}", CDTXMania.DTX.strファイル名の絶対パス);

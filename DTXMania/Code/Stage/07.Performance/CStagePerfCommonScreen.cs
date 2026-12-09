@@ -827,6 +827,7 @@ namespace DTXMania
 
         protected int nCurrentTopChip = -1;
         protected int[] nLastPlayedBGMWAVNumber = new int[50];
+        private long nSongVolumeToastUntilMs = -1;      // 曲ごとBGM音量の表示期限
         protected static int nJudgeLineMaxPosY;
         protected static int nJudgeLineMinPosY;
         protected static int nShutterMaxPosY;
@@ -2377,6 +2378,14 @@ namespace DTXMania
                 {	// shift + DownArrow (BGMAdjust)
                     CDTXMania.DTX.t各自動再生音チップの再生時刻を変更する((keyboard.bKeyPressing((int)SlimDXKey.LeftControl) || keyboard.bKeyPressing((int)SlimDXKey.RightControl)) ? -1 : -10);
                     CDTXMania.DTX.tAutoCorrectWavPlaybackPosition();
+                }
+                else if (!this.bPAUSE && (keyboard.bKeyPressed((int)SlimDXKey.LeftArrow) || keyboard.bKeyPressed((int)SlimDXKey.RightArrow))
+                    && (keyboard.bKeyPressing((int)SlimDXKey.LeftControl) || keyboard.bKeyPressing((int)SlimDXKey.RightControl))
+                    && (keyboard.bKeyPressing((int)SlimDXKey.LeftShift) || keyboard.bKeyPressing((int)SlimDXKey.RightShift)))
+                {	// Ctrl+Shift+Left/Right : 曲ごとのBGM音量 (5%刻み)
+                    int nDelta = keyboard.bKeyPressed((int)SlimDXKey.RightArrow) ? 5 : -5;
+                    CDTXMania.DTX.tSetSongVolume(CDTXMania.DTX.nSongVolume + nDelta );
+                    this.nSongVolumeToastUntilMs = CDTXMania.Timer.n現在時刻ms + 1500;
                 }
                 else if (keyboard.bKeyPressed((int)SlimDXKey.UpArrow))
                 {	// UpArrow(scrollspeed up)
@@ -4697,6 +4706,10 @@ namespace DTXMania
             if (!CDTXMania.ConfigIni.b演奏情報を表示しない)
             {
                 this.actPlayInfo.tUpdateAndDraw(x, y);
+            }
+            if ((CDTXMania.DTX != null) && (this.nSongVolumeToastUntilMs >= 0) && (CDTXMania.Timer.n現在時刻ms < this.nSongVolumeToastUntilMs))
+            {   // 曲ごとBGM音量の一時表示
+                CDTXMania.actDisplayString.tPrint(20, 20, CCharacterConsole.EFontType.White, string.Format("BGM Vol {0,3}%", CDTXMania.DTX.nSongVolume));
             }
         }
         protected void tUpdateAndDraw_Background()

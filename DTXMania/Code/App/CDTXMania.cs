@@ -3063,6 +3063,7 @@ for (int i = 0; i < 3; i++) {
                 ini.stSection[5].stSecondaryHitRanges = new STHitRanges();
             }
             ini.stFile.BGMAdjust = DTX.nBGMAdjust;
+            ini.stFile.SongVolume = DTX.nSongVolume;
             CScoreIni.tGetIsUpdateNeeded(out bIsUpdatedDrums, out bIsUpdatedGuitar, out bIsUpdatedBass);
             if (bIsUpdatedDrums || bIsUpdatedGuitar || bIsUpdatedBass)
             {

@@ -1345,6 +1345,18 @@ namespace DTXMania
 
 		// プロパティ
 
+		private int _nSongVolume = 100;		// 曲ごとのBGM音量(0-100%)
+		public int nSongVolume
+		{
+			get { return this._nSongVolume; }
+			set
+			{
+				if( value > 100 ) { value = 100; }
+				if( value < 0 ) { value = 0; }
+				this._nSongVolume = value;
+			}
+		}
+
 		public int nBGMAdjust
 		{
 			get; 
@@ -3306,7 +3318,12 @@ namespace DTXMania
 						}
 						sound.dbPlaySpeed = ( (double) CDTXMania.ConfigIni.nPlaySpeed ) / 20.0;
 						// 再生速度によって、WASAPI/ASIOで使う使用mixerが決まるため、付随情報の設定(音量/PAN)は、再生速度の設定後に行う
-						sound.nVolume = (int) ( ( (double) ( nVol * wc.n音量 ) ) / 100.0 );
+						int nAppliedVol = nVol;
+						if( nLane == (int) ELane.BGM )
+						{	// 曲ごとのBGM音量を反映する
+							nAppliedVol = (int) ( ( (double) ( nVol * this.nSongVolume ) ) / 100.0 );
+						}
+						sound.nVolume = (int) ( ( (double) ( nAppliedVol * wc.n音量 ) ) / 100.0 );
 						sound.nPosition = wc.n位置;
 						sound.tStartPlaying();
 					}
@@ -3348,6 +3365,43 @@ namespace DTXMania
 					if( ( cwav.rSound[ j ] != null ) && cwav.rSound[ j ].b再生中 )
 					{
 						cwav.nPlayStartTime[ j ] += nBGMAdjustの増減値;
+					}
+				}
+			}
+		}
+		// 曲ごとのBGM音量を設定する。再生中のBGMにも即時反映する。
+		public void tSetSongVolume( int nVol )
+		{
+			if( nVol > 100 )
+			{
+				nVol = 100;
+			}
+			if( nVol < 1 )
+			{
+				nVol = 1;
+			}
+			this.nSongVolume = nVol;
+
+			int nBaseVol = this.nモニタを考慮した音量( EInstrumentPart.UNKNOWN );
+			int nAppliedVol = (int) ( ( (double) ( nBaseVol * this.nSongVolume ) ) / 100.0 );
+
+			for( int i = 0; i < this.listChip.Count; i++ )
+			{
+				if( this.listChip[ i ].nChannelNumber != EChannel.BGM )
+				{
+					continue;
+				}
+				int nWavNo = this.listChip[ i ].nIntegerValue_InternalNumber;
+				if( ( nWavNo < 0 ) || !this.listWAV.ContainsKey( nWavNo ) )
+				{
+					continue;
+				}
+				CWAV cwav = this.listWAV[ nWavNo ];
+				for( int j = 0; j < this.nPolyphonicSounds; j++ )
+				{
+					if( ( cwav.rSound[ j ] != null ) && cwav.rSound[ j ].b再生中 )
+					{
+						cwav.rSound[ j ].nVolume = (int) ( ( (double) ( nAppliedVol * cwav.n音量 ) ) / 100.0 );
 					}
 				}
 			}

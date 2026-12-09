@@ -36,6 +36,7 @@ namespace DTXMania
 			public int HistoryCount;
 			public string[] History;
 			public int BGMAdjust;
+			public int SongVolume;		// 曲ごとのBGM音量(0-100, 0=未設定で100%扱い)
 		}
 
 		// 演奏記録セクション（9種類）
@@ -780,6 +781,10 @@ namespace DTXMania
 							{
 								this.stFile.BGMAdjust = CConversion.nStringToInt( para, 0 );
 							}
+							else if( item.Equals( "SongVolume" ) )
+							{
+								this.stFile.SongVolume = CConversion.nGetNumberIfInRange( para, 0, 100, 0 );
+							}
 							continue;
 							#endregion
 							#region [ Score section ]
@@ -1378,6 +1383,7 @@ namespace DTXMania
 			writer.WriteLine( "History3={0}", this.stFile.History[ 3 ] );
 			writer.WriteLine( "History4={0}", this.stFile.History[ 4 ] );
 			writer.WriteLine( "BGMAdjust={0}", this.stFile.BGMAdjust );
+			writer.WriteLine( "SongVolume={0}", this.stFile.SongVolume );
 			writer.WriteLine();
 			for( int i = 0; i < 9; i++ )
 			{
