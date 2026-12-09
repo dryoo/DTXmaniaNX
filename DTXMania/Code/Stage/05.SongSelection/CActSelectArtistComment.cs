@@ -208,7 +208,7 @@ namespace DTXMania
                 }
 
                     int num3 = 683;
-                    int num4 = 339;
+                    int num4 = 329;
 
                 if ((this.txComment != null) && ((this.txComment.szTextureSize.Width * this.txComment.vcScaleRatio.X) < (1250 - num3)))
                 {
