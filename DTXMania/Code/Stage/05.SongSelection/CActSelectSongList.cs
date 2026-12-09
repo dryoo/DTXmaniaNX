@@ -1711,6 +1711,34 @@ namespace DTXMania
 				Trace.TraceError("Fail to load preview image for Bar[{0}]", nBarIndex);
 				this.stBarInformation[nBarIndex].txPreviewImage = null;
 			}
+			catch (Exception e)
+			{
+				// 破損・非対応の画像ファイルでもゲームを落とさず、既定の画像に差し替える
+				Trace.TraceError("Fail to load preview image for Bar[{0}] ({1}): {2}", nBarIndex, strPreviewImagePath, e.Message);
+				this.stBarInformation[nBarIndex].txPreviewImage = null;
+				try
+				{
+					if ((this.strDefaultPreImage != null) && File.Exists(this.strDefaultPreImage))
+					{
+						using (Bitmap def = new Bitmap(this.strDefaultPreImage))
+						using (Bitmap bmp = new Bitmap(44, 44))
+						{
+							using (Graphics g = Graphics.FromImage(bmp))
+							{
+								g.SmoothingMode = SmoothingMode.HighQuality;
+								g.InterpolationMode = InterpolationMode.HighQualityBilinear;
+								g.DrawImage(def, 0, 0, 44, 44);
+							}
+							this.stBarInformation[nBarIndex].txPreviewImage = CDTXMania.tGenerateTexture(bmp);
+						}
+					}
+				}
+				catch (Exception e2)
+				{
+					Trace.TraceError("Fallback preview image also failed for Bar[{0}]: {1}", nBarIndex, e2.Message);
+					this.stBarInformation[nBarIndex].txPreviewImage = null;
+				}
+			}
 		}
 
 		private void tGenerateClearLampTexture(int nBarIndex, STDGBVALUE<int[]> sClearLampValues)

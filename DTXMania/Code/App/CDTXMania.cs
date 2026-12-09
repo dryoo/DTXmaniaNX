@@ -1789,6 +1789,18 @@ for (int i = 0; i < 3; i++) {
 				Trace.TraceError("Texture file not found ({0})", fileName );
 				return null;
 			}
+			catch ( ArgumentException )
+			{
+				// 破損・非対応の画像ファイル (GDI+ "Parameter is not valid")
+				Trace.TraceError("Invalid image file ({0})", fileName );
+				return null;
+			}
+			catch ( OutOfMemoryException )
+			{
+				// GDI+ は破損画像を OOM として報告することがある
+				Trace.TraceError("Image load failed (possible corrupt file) ({0})", fileName );
+				return null;
+			}
 		}
 		public static void tReleaseTexture( ref CTexture tx )
 		{
