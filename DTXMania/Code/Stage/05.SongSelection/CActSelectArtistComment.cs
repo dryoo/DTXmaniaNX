@@ -46,7 +46,7 @@ namespace DTXMania
 						//Compute horizontal scaling factor
 						float f拡大率X = (widthAfterScaling <= nLargestLengthPx) ? 0.5f : (((float)nLargestLengthPx / (float)widthAfterScaling) * 0.5f);   // 長い文字列は横方向に圧縮。
 																																						//ef.Width
-						Bitmap bitmap2 = new Bitmap( (int) Math.Ceiling( (double)widthAfterScaling * 2), (int) Math.Ceiling( (double) this.ft描画用フォント.Size ) );
+						Bitmap bitmap2 = new Bitmap( (int) Math.Ceiling( (double)widthAfterScaling * 2), this.tLineHeightPx() );
 						graphics = Graphics.FromImage( bitmap2 );
 						graphics.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
 						graphics.DrawString( this.strArtist, this.ft描画用フォント, Brushes.White, ( float ) 0f, ( float ) 0f );
@@ -72,7 +72,7 @@ namespace DTXMania
 					graphics2.Dispose();
 					this.nテクスチャの最大幅 = CDTXMania.app.Device.Capabilities.MaxTextureWidth;
 					int maxTextureHeight = CDTXMania.app.Device.Capabilities.MaxTextureHeight;
-					Bitmap bitmap3 = new Bitmap( size.Width, (int) Math.Ceiling( (double) this.ft描画用フォント.Size ) );
+					Bitmap bitmap3 = new Bitmap( size.Width, this.tLineHeightPx() );
 					graphics2 = Graphics.FromImage( bitmap3 );
 					graphics2.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
 					graphics2.DrawString( this.strComment, this.ft描画用フォント, Brushes.White, ( float ) 0f, ( float ) 0f );
@@ -84,12 +84,12 @@ namespace DTXMania
 						this.nComment行数++;
 						this.nComment最終行の幅 -= this.nテクスチャの最大幅;
 					}
-					while( ( this.nComment行数 * ( (int) Math.Ceiling( (double) this.ft描画用フォント.Size ) ) ) > maxTextureHeight )
+					while( ( this.nComment行数 * this.tLineHeightPx() ) > maxTextureHeight )
 					{
 						this.nComment行数--;
 						this.nComment最終行の幅 = this.nテクスチャの最大幅;
 					}
-					Bitmap bitmap4 = new Bitmap( ( this.nComment行数 > 1 ) ? this.nテクスチャの最大幅 : this.nComment最終行の幅, this.nComment行数 * ( (int) Math.Ceiling( (double) this.ft描画用フォント.Size ) ) );
+					Bitmap bitmap4 = new Bitmap( ( this.nComment行数 > 1 ) ? this.nテクスチャの最大幅 : this.nComment最終行の幅, this.nComment行数 * this.tLineHeightPx() );
 					graphics2 = Graphics.FromImage( bitmap4 );
 					Rectangle srcRect = new Rectangle();
 					Rectangle destRect = new Rectangle();
@@ -127,6 +127,20 @@ namespace DTXMania
 			}
 		}
 
+
+		/// <summary>
+		/// 1行あたりの描画高さ(px)。フォントの em サイズではなく行の高さを使うことで、
+		/// y や g などの下降部(descender)が切れないようにする。
+		/// </summary>
+		private int tLineHeightPx()
+		{
+			if( this.ft描画用フォント == null )
+			{
+				return 40;
+			}
+			// em 1.2x + margin
+			return (int) Math.Ceiling( this.ft描画用フォント.Size * 1.2 ) + 2;
+		}
 
 		// CActivity 実装
 
@@ -218,7 +232,7 @@ namespace DTXMania
                         int num6 = ((num5 + 1) == this.nComment行数) ? this.nComment最終行の幅 : this.nテクスチャの最大幅;
                         int num7 = num6 - rectangle2.X;
                         rectangle2.Width = num7;
-                        rectangle2.Height = (int)this.ft描画用フォント.Size;
+                        rectangle2.Height = this.tLineHeightPx();
                         this.txComment.tDraw2D(CDTXMania.app.Device, num3, num4, rectangle2);
                         if (++num5 == this.nComment行数)
                         {
