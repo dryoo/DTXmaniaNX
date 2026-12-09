@@ -1015,6 +1015,7 @@ namespace DTXMania
 				}
 			}
 
+			this.tInsertLevelCollectionBox( this.listSongRoot, "Lv.1-2", 1, 2 );	// レベル別の仮想コレクション
 			this.t曲リストへ後処理を適用する( this.listSongRoot );
 
 			#region [ skin名で比較して、systemスキンとboxdefスキンに重複があれば、boxdefスキン側を削除する ]
@@ -1034,6 +1035,93 @@ namespace DTXMania
 			Array.Sort( ba );
 			CDTXMania.Skin.strBoxDefSkinSubfolders = ba;
 		}
+		/// <summary>
+		/// 指定したドラムレベルの曲だけを集めた仮想BOXを、リストの先頭に追加する。
+		/// </summary>
+		private void tInsertLevelCollectionBox( List<CSongListNode> listRoot, string strTitle, int nLevelMin, int nLevelMax )
+		{
+			foreach( CSongListNode node in listRoot )
+			{
+				if( ( node.eNodeType == CSongListNode.ENodeType.BOX ) && ( node.strタイトル == strTitle ) )
+				{
+					return;		// 作成済み
+				}
+			}
+
+			List<CSongListNode> listSongs = new List<CSongListNode>();
+			tCollectSongsByDrumLevel( listRoot, listSongs, nLevelMin, nLevelMax );
+			if( listSongs.Count == 0 )
+			{
+				return;
+			}
+
+			CSongListNode itemBox = new CSongListNode();
+			itemBox.eNodeType = CSongListNode.ENodeType.BOX;
+			itemBox.strタイトル = strTitle;
+			itemBox.strジャンル = "";
+			itemBox.nスコア数 = 1;
+			itemBox.r親ノード = null;
+			itemBox.strBreadcrumbs = strTitle;
+			itemBox.arScore[ 0 ] = new CScore();
+			itemBox.arScore[ 0 ].FileInformation.AbsoluteFolderPath = "";
+			itemBox.arScore[ 0 ].SongInformation.Title = strTitle;
+			itemBox.arScore[ 0 ].SongInformation.Comment = string.Format( "Drum level {0}-{1} songs.", nLevelMin, nLevelMax );
+			itemBox.list子リスト = new List<CSongListNode>();
+
+			foreach( CSongListNode song in listSongs )
+			{
+				song.r親ノード = itemBox;
+				song.list子リスト = null;
+				itemBox.list子リスト.Add( song );
+			}
+			listRoot.Insert( 0, itemBox );
+		}
+
+		/// <summary>
+		/// ドラムレベルが指定範囲内の SCORE ノードを集める。
+		/// </summary>
+		private static void tCollectSongsByDrumLevel( List<CSongListNode> listInput, List<CSongListNode> listOutput, int nLevelMin, int nLevelMax )
+		{
+			if( listInput == null )
+			{
+				return;
+			}
+			foreach( CSongListNode node in listInput )
+			{
+				if( node == null )
+				{
+					continue;
+				}
+				if( ( ( node.eNodeType == CSongListNode.ENodeType.BOX ) || ( node.eNodeType == CSongListNode.ENodeType.RANDOM ) ) && ( node.list子リスト != null ) )
+				{
+					tCollectSongsByDrumLevel( node.list子リスト, listOutput, nLevelMin, nLevelMax );
+					continue;
+				}
+				if( ( node.eNodeType != CSongListNode.ENodeType.SCORE ) && ( node.eNodeType != CSongListNode.ENodeType.SCORE_MIDI ) )
+				{
+					continue;
+				}
+				for( int d = 0; d < node.arScore.Length; d++ )
+				{
+					CScore score = node.arScore[ d ];
+					if( score == null )
+					{
+						continue;
+					}
+					if( !score.SongInformation.bScoreExists.Drums )
+					{
+						continue;
+					}
+					int nLevel = score.SongInformation.Level.Drums;
+					if( ( nLevel >= nLevelMin ) && ( nLevel <= nLevelMax ) )
+					{
+						listOutput.Add( node.ShallowCopyOfSelf() );
+						break;
+					}
+				}
+			}
+		}
+
 		private void t曲リストへ後処理を適用する( List<CSongListNode> ノードリスト )
 		{
 			#region [ リストに１つ以上の曲があるなら RANDOM BOX を入れる ]
