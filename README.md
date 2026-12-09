@@ -1,11 +1,20 @@
-This supports the UTF-8 
-
-
 ## What is DTXManiaNX?
 DTXManiaNX is a program that replicates gameplay from Konami's music video game, Gitadora - Drummania/GuitarFreaks. This project was forked from the DTXManiaXG verK SVN repository. It processes DTX files (including older formats such as BMS/BME or GDA/G2D) and allows playing of custom created charts with a use of a game, keyboard or MIDI controller.
 
 For more information regarding creation of DTX files and its data formats, do visit the original [DTXMania Wiki](https://osdn.net/projects/dtxmania/wiki/DTX%20data%20format). Various video tutorials are available from [APPROVED DTX Gaming's YouTube page](https://youtu.be/9GlSk62pgGw) or [
 Furukon Rhythm Gaming's YouTube page](https://www.youtube.com/playlist?list=PLj22ny7-DS2V-l0pWLhp8cLRYLF3jskCs).
+
+## Features added in this fork
+
+* **Per-song BGM volume.** Each chart stores its own BGM level (`SongVolume=` in `score.ini`, 0–100, default 100) next to the existing timing settings. The value is applied when the song starts and can be changed while playing with `Ctrl`+`Shift`+`Left`/`Right` in 5% steps; a short toast shows the new level. Only the BGM channel is affected, so drum and guitar hits stay at full level and the level is never boosted above 100%.
+
+* **UTF-8 charts without conversion.** Game data was always read as Shift-JIS, so UTF-8 charts showed mojibake and `#WAV` names containing non-ASCII characters could not be resolved. Charts (`.dtx` / `.gda` / `.bms`), `box.def`, `set.def`, `score.ini` (read only) and the skin script `Script\difficult.dtxs` are now decoded by checking the BOM first, then whether the bytes are valid UTF-8, and finally falling back to CP932 — so existing Shift-JIS data behaves exactly as before.
+
+* **Level 1–2 collection.** The song list starts with a `Lv.1-2` box that gathers every chart whose drums level is 1 or 2 (120 songs in a 965-chart library). It is a virtual list built at scan time; no files are moved or copied, and the normal folder tree is unchanged.
+
+* **Artist / comment font from the config.** The artist name and song comment used a hard-coded font; they now follow `SelectListFontName` in `Config.ini`, falling back to Yu Gothic when the configured family is not installed.
+
+* **Jackets keep their aspect ratio.** Non-square jacket images (`#PREIMAGE`) are centre-cropped to fill their square frames — the song list thumbnails, the large jacket panel, the loading screen and the play-field panel — instead of being stretched to fit.
 
 ## Original and Ongoing Forks
 * [DTXMania](https://osdn.net/projects/dtxmania) (yyagi)
