@@ -61,6 +61,8 @@ EXE_SHA="$(shasum -a 256 "$STAGE/DTXManiaNX.exe" | awk '{print $1}')"
 EXE_SIZE="$(stat -f%z "$STAGE/DTXManiaNX.exe")"
 UPD_SHA="$(shasum -a 256 "$STAGE/DTXManiaNXUpdater.exe" | awk '{print $1}')"
 UPD_SIZE="$(stat -f%z "$STAGE/DTXManiaNXUpdater.exe")"
+README_SHA="$(shasum -a 256 "$ROOT/README.md" | awk '{print $1}')"
+README_SIZE="$(stat -f%z "$ROOT/README.md")"
 
 FILES_ZIP_NAME=""
 FILES_SHA=""
@@ -79,18 +81,20 @@ FULL_ZIP="DTXManiaNX-v$VERSION.zip"
 ( cd "$RUNTIME" && zip -r -q -X "$STAGE/$FULL_ZIP" . \
     -x 'Config.ini' -x 'Config.ini.*' -x '*.db' -x 'DTXManiaLog.txt' -x '*.pdb' \
     -x '*.old-*' -x '*.new' -x '.DS_Store' -x '__MACOSX/*' )
+zip -j -q "$STAGE/$FULL_ZIP" "$ROOT/README.md"
 
 [ -n "$NOTES_FILE" ] || { NOTES_FILE="$STAGE/notes.txt"; printf '%s\n' "${NOTES:-DTXManiaNX $VERSION}" > "$NOTES_FILE"; }
 
-python3 - "$STAGE/latest.json" "$VERSION" "$EXE_SHA" "$EXE_SIZE" "$UPD_SHA" "$UPD_SIZE" "$FILES_ZIP_NAME" "$FILES_SHA" "$FILES_SIZE" "$NOTES" <<'PY'
+python3 - "$STAGE/latest.json" "$VERSION" "$EXE_SHA" "$EXE_SIZE" "$UPD_SHA" "$UPD_SIZE" "$README_SHA" "$README_SIZE" "$FILES_ZIP_NAME" "$FILES_SHA" "$FILES_SIZE" "$NOTES" <<'PY'
 import json, sys, datetime
-(path, version, exe_sha, exe_size, upd_sha, upd_size,
- files_name, files_sha, files_size, notes) = sys.argv[1:11]
+(path, version, exe_sha, exe_size, upd_sha, upd_size, readme_sha, readme_size,
+ files_name, files_sha, files_size, notes) = sys.argv[1:13]
 doc = {
     "schema": 1,
     "version": version,
     "exe": {"name": "DTXManiaNX.exe", "sha256": exe_sha, "size": int(exe_size)},
     "updater": {"name": "DTXManiaNXUpdater.exe", "sha256": upd_sha, "size": int(upd_size)},
+    "readme": {"name": "README.md", "sha256": readme_sha, "size": int(readme_size)},
     "notes": notes,
     "published": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
 }
@@ -131,6 +135,7 @@ fi
 
 # Payload first, manifest last.
 gh release upload "$TAG" --repo "$REPO" --clobber "$STAGE/DTXManiaNX.exe"
+gh release upload "$TAG" --repo "$REPO" --clobber "$ROOT/README.md"
 gh release upload "$TAG" --repo "$REPO" --clobber "$STAGE/latest.json"
 
 gh release edit "$TAG" --repo "$REPO" --draft=false >/dev/null

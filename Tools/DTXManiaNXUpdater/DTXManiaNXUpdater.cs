@@ -206,6 +206,41 @@ namespace DTXManiaNX.Updater
                     }
                 }
 
+                // README (small, plain file): refreshed with every release without pulling the overlay zip.
+                Dictionary<string, object> readmeEntry = Sub(manifest, "readme");
+                if (readmeEntry != null)
+                {
+                    string readmeAsset = Str(readmeEntry, "name");
+                    if (readmeAsset == null || readmeAsset.Length == 0) readmeAsset = "README.md";
+                    string readmeDest = Path.Combine(_dir, Path.GetFileName(readmeAsset));
+                    string readmeSha = Str(readmeEntry, "sha256");
+                    long readmeSize = Num(readmeEntry, "size");
+                    string localReadmeSha = FileSha256(readmeDest);
+                    if (readmeSha != null && readmeSha.Length > 0 && localReadmeSha != null &&
+                        string.Equals(localReadmeSha, readmeSha.Trim(), StringComparison.OrdinalIgnoreCase))
+                    {
+                        LogLine("README up-to-date");
+                    }
+                    else
+                    {
+                        string tmpReadme = readmeDest + ".new";
+                        DeleteFile(tmpReadme);
+                        if (DownloadFile(_base + readmeAsset, tmpReadme, readmeSha, readmeSize))
+                        {
+                            try
+                            {
+                                File.Copy(tmpReadme, readmeDest, true);
+                                LogLine("INSTALLED " + Path.GetFileName(readmeDest));
+                            }
+                            catch (Exception ex)
+                            {
+                                LogLine("WARN readme " + Describe(ex));
+                            }
+                            DeleteFile(tmpReadme);
+                        }
+                    }
+                }
+
                 Version now = LocalVersion();
                 LogLine("APPLIED now=" + ((now == null) ? "none" : now.ToString()));
 
@@ -579,6 +614,23 @@ namespace DTXManiaNX.Updater
         private static string AppendCacheBuster(string url)
         {
             return url + (url.IndexOf('?') >= 0 ? "&" : "?") + "ts=" + DateTime.UtcNow.Ticks.ToString(CultureInfo.InvariantCulture);
+        }
+
+        private static string FileSha256(string path)
+        {
+            try
+            {
+                if (!File.Exists(path)) return null;
+                using (FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                using (SHA256 sha = SHA256.Create())
+                {
+                    return ToHex(sha.ComputeHash(fs));
+                }
+            }
+            catch
+            {
+                return null;
+            }
         }
 
         private static string ToHex(byte[] bytes)
