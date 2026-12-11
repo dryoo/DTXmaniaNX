@@ -16,6 +16,8 @@ Furukon Rhythm Gaming's YouTube page](https://www.youtube.com/playlist?list=PLj2
 
 * **Jackets keep their aspect ratio.** Non-square jacket images (`#PREIMAGE`) are centre-cropped to fill their square frames — the song list thumbnails, the large jacket panel, the loading screen and the play-field panel — instead of being stretched to fit.
 
+* **Automatic updates from GitHub Releases.** `DTXManiaNXUpdater.exe` sitting next to the game asks GitHub for the newest release each launch (throttled to once per 6 hours) and replaces `DTXManiaNX.exe` under the running process by renaming it first — the current session keeps playing and the next launch is the new build. `DTXManiaNXUpdater.exe --check` prints the channel state, `--apply` installs immediately, and `DTXNX_NO_UPDATE=1` turns the start-up check off. The version in the window title is read from the assembly, so it always matches the release that is actually running.
+
 ## Original and Ongoing Forks
 * [DTXMania](https://osdn.net/projects/dtxmania) (yyagi)
 

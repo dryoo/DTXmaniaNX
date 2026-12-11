@@ -57,6 +57,31 @@ namespace DTXMania
 		//-----------------------------
 		#endregion
 
+		// 起動時に別プロセスで更新チェックを行う（ゲーム本体の起動はブロックしない）。
+		private static void tStartUpdater()
+		{
+			try
+			{
+				if ( Environment.GetEnvironmentVariable( "DTXNX_NO_UPDATE" ) == "1" )
+					return;
+
+				string dir = Path.GetDirectoryName( Application.ExecutablePath );
+				string updater = Path.Combine( dir, "DTXManiaNXUpdater.exe" );
+				if ( !File.Exists( updater ) )
+					return;
+
+				ProcessStartInfo psi = new ProcessStartInfo( updater, "--apply --quiet" );
+				psi.WorkingDirectory = dir;
+				psi.UseShellExecute = false;
+				psi.CreateNoWindow = true;
+				Process.Start( psi );
+			}
+			catch
+			{
+				// 更新チェックの失敗でゲームの起動を止めない。
+			}
+		}
+
 		[STAThread]
 		private static void Main()
 		{
@@ -70,6 +95,8 @@ namespace DTXMania
 				Trace.WriteLine("Current Directory: " + Environment.CurrentDirectory);
 				Trace.WriteLine("EXEのあるフォルダ: " + Path.GetDirectoryName(Application.ExecutablePath));
 				Environment.CurrentDirectory = Path.GetDirectoryName(Application.ExecutablePath);
+
+				tStartUpdater();
 
 				#region [DLL Existence check]
 				if (!tDLLの存在チェック("dll\\FDK.dll",
