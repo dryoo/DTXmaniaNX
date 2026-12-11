@@ -346,6 +346,51 @@ namespace DTXMania
 
         // Methods
 
+        #region [ マウスカーソルの画面固定 ]
+        //-----------------------------
+        [DllImport( "user32.dll" )]
+        private static extern bool ClipCursor( ref CLIPRECT lpRect );
+        [DllImport( "user32.dll" )]
+        private static extern bool ClipCursor( IntPtr lpRect );
+        [StructLayout( LayoutKind.Sequential )]
+        private struct CLIPRECT { public int left, top, right, bottom; }
+
+        /// <summary>
+        /// フルスクリーン中はカーソルをゲーム画面内に固定する。
+        /// マルチモニタ環境では、ゲーム側の Cursor.Hide() は自ウィンドウの上でしか効かないため、
+        /// カーソルが別モニタへ抜けるとそちらでは OS がカーソルを描画してしまう。
+        /// </summary>
+        public void tUpdateCursorClip()
+        {
+            try
+            {
+                if ( ( ConfigIni == null ) || ConfigIni.bWindowMode || !this.bApplicationActive )
+                {
+                    ClipCursor( IntPtr.Zero );
+                    return;
+                }
+
+                System.Drawing.Rectangle bounds;
+                if ( ConfigIni.bFullScreenExclusive )
+                    bounds = Screen.PrimaryScreen.Bounds;   // 排他フルスクリーンはプライマリ出力を使う
+                else
+                    bounds = Screen.FromControl( this.Window ).Bounds;
+
+                CLIPRECT r;
+                r.left = bounds.Left;
+                r.top = bounds.Top;
+                r.right = bounds.Right;
+                r.bottom = bounds.Bottom;
+                ClipCursor( ref r );
+            }
+            catch
+            {
+            }
+        }
+        //-----------------------------
+        #endregion
+
+
         public void tSwitchFullScreenMode()
         {
             if (ConfigIni != null)
@@ -408,6 +453,8 @@ namespace DTXMania
                     }
                 }
             }
+
+            this.tUpdateCursorClip();
         }
 
 
@@ -484,6 +531,7 @@ namespace DTXMania
                 Cursor.Hide();
                 this.bマウスカーソル表示中 = false;
             }
+            this.tUpdateCursorClip();
             this.Device.SetTransform(TransformState.View, Matrix.LookAtLH(new Vector3(0f, 0f, (float)(-SampleFramework.GameWindowSize.Height / 2 * Math.Sqrt(3.0))), new Vector3(0f, 0f, 0f), new Vector3(0f, 1f, 0f)));
             this.Device.SetTransform(TransformState.Projection, Matrix.PerspectiveFovLH(CConversion.DegreeToRadian((float)60f), ((float)this.Device.Viewport.Width) / ((float)this.Device.Viewport.Height), -100f, 100f));
             this.Device.SetRenderState(RenderState.Lighting, false);
@@ -3231,10 +3279,12 @@ for (int i = 0; i < 3; i++) {
         private void Window_ApplicationActivated(object sender, EventArgs e)
         {
             this.bApplicationActive = true;
+            this.tUpdateCursorClip();
         }
         private void Window_ApplicationDeactivated(object sender, EventArgs e)
         {
             this.bApplicationActive = false;
+            ClipCursor( IntPtr.Zero );
         }
         private void Window_KeyDown(object sender, KeyEventArgs e)
         {
