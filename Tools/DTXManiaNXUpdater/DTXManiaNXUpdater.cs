@@ -130,6 +130,10 @@ namespace DTXManiaNX.Updater
                     return 1;
                 }
 
+                // README is refreshed even when the binary is already current: it is 4 KB, hash-checked,
+                // and a documentation-only release must still reach an up-to-date machine.
+                ApplyReadme(manifest);
+
                 string localText = (local == null) ? "none" : local.ToString();
 
                 if (local != null && remote.CompareTo(local) <= 0)
@@ -202,41 +206,6 @@ namespace DTXManiaNX.Updater
                         finally
                         {
                             DeleteFile(tmpZip);
-                        }
-                    }
-                }
-
-                // README (small, plain file): refreshed with every release without pulling the overlay zip.
-                Dictionary<string, object> readmeEntry = Sub(manifest, "readme");
-                if (readmeEntry != null)
-                {
-                    string readmeAsset = Str(readmeEntry, "name");
-                    if (readmeAsset == null || readmeAsset.Length == 0) readmeAsset = "README.md";
-                    string readmeDest = Path.Combine(_dir, Path.GetFileName(readmeAsset));
-                    string readmeSha = Str(readmeEntry, "sha256");
-                    long readmeSize = Num(readmeEntry, "size");
-                    string localReadmeSha = FileSha256(readmeDest);
-                    if (readmeSha != null && readmeSha.Length > 0 && localReadmeSha != null &&
-                        string.Equals(localReadmeSha, readmeSha.Trim(), StringComparison.OrdinalIgnoreCase))
-                    {
-                        LogLine("README up-to-date");
-                    }
-                    else
-                    {
-                        string tmpReadme = readmeDest + ".new";
-                        DeleteFile(tmpReadme);
-                        if (DownloadFile(_base + readmeAsset, tmpReadme, readmeSha, readmeSize))
-                        {
-                            try
-                            {
-                                File.Copy(tmpReadme, readmeDest, true);
-                                LogLine("INSTALLED " + Path.GetFileName(readmeDest));
-                            }
-                            catch (Exception ex)
-                            {
-                                LogLine("WARN readme " + Describe(ex));
-                            }
-                            DeleteFile(tmpReadme);
                         }
                     }
                 }
@@ -347,6 +316,48 @@ namespace DTXManiaNX.Updater
         }
 
         // ---------- install ----------
+
+        private static void ApplyReadme(Dictionary<string, object> manifest)
+        {
+            if (!_apply) return;
+            try
+            {
+                Dictionary<string, object> entry = Sub(manifest, "readme");
+                if (entry == null) return;
+
+                string asset = Str(entry, "name");
+                if (asset == null || asset.Length == 0) asset = "README.md";
+                string dest = Path.Combine(_dir, Path.GetFileName(asset));
+                string sha = Str(entry, "sha256");
+                long size = Num(entry, "size");
+
+                string localSha = FileSha256(dest);
+                if (sha != null && sha.Trim().Length > 0 && localSha != null &&
+                    string.Equals(localSha, sha.Trim(), StringComparison.OrdinalIgnoreCase))
+                {
+                    return; // already current
+                }
+
+                string tmp = dest + ".new";
+                DeleteFile(tmp);
+                if (!DownloadFile(_base + asset, tmp, sha, size)) return;
+                try
+                {
+                    File.Copy(tmp, dest, true);
+                    LogLine("INSTALLED " + Path.GetFileName(dest));
+                    if (!_quiet) Console.WriteLine("README updated");
+                }
+                catch (Exception ex)
+                {
+                    LogLine("WARN readme " + Describe(ex));
+                }
+                DeleteFile(tmp);
+            }
+            catch (Exception ex)
+            {
+                LogLine("WARN readme " + Describe(ex));
+            }
+        }
 
         private static bool InstallExe(string tmpExe)
         {
