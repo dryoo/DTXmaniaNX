@@ -25,7 +25,7 @@ namespace DTXMania
     internal class CDTXMania : Game
     {
         // プロパティ
-        public static readonly string VERSION_DISPLAY = "DTX:NX:A:A:2024051900";
+        public static readonly string VERSION_DISPLAY = "DTX:NX v" + typeof( CDTXMania ).Assembly.GetName().Version.ToString();
         public static readonly string VERSION = "v" + typeof( CDTXMania ).Assembly.GetName().Version.ToString();
         public static readonly string D3DXDLL = "d3dx9_43.dll";		// June 2010
         //public static readonly string D3DXDLL = "d3dx9_42.dll";	// February 2010
