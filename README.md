@@ -45,3 +45,7 @@ https://osdn.net/projects/dtxmaniaxg-verk
 ## Community Support
 For additional help or support, ask away in DTXMania on Discord! 
 [https://discord.gg/ST5MWHe](https://discord.gg/ST5MWHe)
+
+## Development status
+Activity on the upstream repository has slowed down considerably, so current development is happening here in this fork. The fork follows `upstream/master` and keeps its changes as ordinary commits on top of it — no rewritten history — so this work can be merged back into the main repository at any time.
+
