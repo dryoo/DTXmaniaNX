@@ -620,6 +620,14 @@ namespace DTXMania
             if (this.bApplicationActive)	// DTXMania本体起動中の本体/モニタの省電力モード移行を抑止
                 CPowerManagement.tDisableMonitorSuspend();
 
+            // フルスクリーン時は、解像度切り替え後の実際の画面サイズに合わせて
+            // カーソル固定矩形を追従させる（起動直後の1回だけでは 4K のままになる）。
+            if ( ++this.nCursorClipTick >= 60 )
+            {
+                this.nCursorClipTick = 0;
+                this.tUpdateCursorClip();
+            }
+
             // #xxxxx 2013.4.8 yyagi; sleepの挿入位置を、EndScnene～Present間から、BeginScene前に移動。描画遅延を小さくするため。
             #region [ スリープ ]
             if (ConfigIni.nフレーム毎スリープms >= 0)			// #xxxxx 2011.11.27 yyagi
@@ -2019,6 +2027,7 @@ for (int i = 0; i < 3; i++) {
         #region [ private ]
         //-----------------
         private bool bマウスカーソル表示中 = true;
+        private int nCursorClipTick = 0;
         public bool bウィンドウがアクティブである = true;
         private bool b終了処理完了済み;
         private static CDTX dtx;
